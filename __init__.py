@@ -34,8 +34,12 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
             self._lang = 'chi_sim+eng'
 
     @staticmethod
-    def makeIcon():
-        return Icon.image(Path(__file__).parent / "ocr_icon.png")
+    def screenIcon():
+        return Icon.image(Path(__file__).parent / "ocr_screen.png")
+
+    @staticmethod
+    def clipboardIcon():
+        return Icon.image(Path(__file__).parent / "ocr_clipboard.png")
 
     @property
     def lang(self):
@@ -108,14 +112,14 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
                 id="ocr-capture",
                 text="OCR Screen Area",
                 subtext="Select an area on screen to capture and extract text",
-                icon_factory=Plugin.makeIcon,
+                icon_factory=Plugin.screenIcon,
                 actions=capture_actions,
             ),
             StandardItem(
                 id="ocr-clipboard",
                 text="OCR Clipboard Image",
                 subtext="Extract text from image currently in clipboard",
-                icon_factory=Plugin.makeIcon,
+                icon_factory=Plugin.clipboardIcon,
                 actions=clipboard_actions,
             ),
         ]
@@ -142,7 +146,7 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
                     id="ocr-file-result",
                     text=text.split('\n')[0][:100],
                     subtext=f"{len(text)} characters extracted",
-                    icon_factory=Plugin.makeIcon,
+                    icon_factory=Plugin.screenIcon,
                     actions=actions,
                 )]
 
@@ -150,7 +154,7 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
                 id="ocr-file-empty",
                 text="No text detected",
                 subtext="Tesseract found no text in the image",
-                icon_factory=Plugin.makeIcon,
+                icon_factory=Plugin.screenIcon,
             )]
 
         except Exception as e:
@@ -158,7 +162,7 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
                 id="ocr-file-error",
                 text="OCR Error",
                 subtext=str(e)[:100],
-                icon_factory=Plugin.makeIcon,
+                icon_factory=Plugin.screenIcon,
             )]
 
     def _do_capture_copy(self):
