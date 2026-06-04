@@ -8,18 +8,19 @@ Synopsis: ocr [image_file_path]
 import os
 import subprocess
 import tempfile
+from pathlib import Path
 from time import sleep
 
 from albert import *
 
 md_iid = "5.0"
-md_version = "1.0.0"
+md_version = "1.1.0"
 md_name = "OCR"
 md_description = "Extract text from images using Tesseract OCR"
 md_license = "MIT"
 md_url = "https://github.com/Yu-Xiao-Sheng/albert-plugin-python-ocr"
 md_authors = ["@Yu-Xiao-Sheng"]
-md_exec_dependencies = ["tesseract", "scrot", "xclip"]
+md_exec_dependencies = ["tesseract", "xclip"]
 
 
 class Plugin(PluginInstance, GeneratorQueryHandler):
@@ -34,7 +35,7 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
 
     @staticmethod
     def makeIcon():
-        return Icon.fromTheme("scanner")
+        return Icon.image(Path(__file__).parent / "ocr_icon.png")
 
     @property
     def lang(self):
@@ -178,18 +179,31 @@ class Plugin(PluginInstance, GeneratorQueryHandler):
         lang = self._lang
 
         if mode == 'capture':
-            capture = f'sleep 0.3 && scrot --select {tmpimg}'
+            capture = (
+                f'sleep 0.3 && '
+                f'if command -v maim >/dev/null 2>&1; then '
+                f'maim -s -b 3 -c 0.5,0.8,1.0,0.8 {tmpimg}; '
+                f'else scrot --select {tmpimg}; fi'
+            )
         else:
             capture = f'xclip -selection clipboard -t image/png -o > {tmpimg}'
 
         paste_cmd = ' && xdotool key ctrl+v' if paste else ''
 
+        success_notify = (
+            f'notify-send "OCR 识别完成 · 已复制到剪贴板" '
+            f'"$(head -c 500 {tmpout}.txt | head -5)" -t 8000'
+        )
+        error_notify = 'notify-send "OCR 失败" "操作已取消或识别失败" -t 3000'
+
         script = (
+            f'{{ '
             f'{capture} && '
             f'tesseract {tmpimg} {tmpout} -l {lang} 2>/dev/null && '
             f'xclip -selection clipboard < {tmpout}.txt'
             f'{paste_cmd} && '
-            f'notify-send "OCR" "$(head -c 300 {tmpout}.txt | tr \'\\n\' \' \')" -t 5000 ; '
+            f'{success_notify}; '
+            f'}} || {error_notify}; '
             f'rm -f {tmpimg} {tmpout}.txt'
         )
 

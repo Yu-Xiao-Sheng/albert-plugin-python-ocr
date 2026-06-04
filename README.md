@@ -45,7 +45,8 @@ ocr ~/Pictures/screenshot.png → 支持 ~ 路径展开
 |------|------|------|
 | `tesseract-ocr` | OCR 引擎 | 是 |
 | `tesseract-ocr-chi-sim` | 中文语言包 | 推荐 |
-| `scrot` | 屏幕截图 | 是（截图模式） |
+| `maim` + `slop` | 屏幕截图（带可视化框选） | 推荐（截图模式） |
+| `scrot` | 屏幕截图（maim 不可用时回退） | 可选 |
 | `xclip` | 剪贴板操作 | 是 |
 | `xdotool` | 模拟粘贴 | 可选（Paste 功能需要） |
 
@@ -54,7 +55,7 @@ ocr ~/Pictures/screenshot.png → 支持 ~ 路径展开
 ### 1. 安装系统依赖
 
 ```bash
-sudo apt install tesseract-ocr tesseract-ocr-chi-sim scrot xclip xdotool
+sudo apt install tesseract-ocr tesseract-ocr-chi-sim maim slop xclip xdotool
 ```
 
 ### 2. 安装插件
